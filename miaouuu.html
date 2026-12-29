@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>100 Lettres pour Ishaq</title>
+    <!-- Tailwind CSS pour la mise en page responsive -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Polices élégantes -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Variables de couleurs et ambiance cosmique profonde */
+        :root {
+            --bg-deep: #030612;
+            --bg-mid: #0a122a;
+            --gold: #f0d28a;
+            --gold-soft: rgba(240, 210, 138, 0.35);
+            --paper: #f9f6f0;
+            --paper-dark: #ebe4d5;
+            --ink: #24201c;
+        }
+
+        body {
+            background: radial-gradient(circle at 50% 15%, #12204a 0%, var(--bg-mid) 45%, var(--bg-deep) 100%);
+            background-attachment: fixed;
+            color: var(--paper);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .font-serif-elegant {
+            font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+        }
+
+        /* Canvas du ciel étoilé en arrière-plan fixe */
+        #starfield {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Style des enveloppes dessinées en pur CSS */
+        /* Style des enveloppes blanches dessinées en pur CSS */
+        .envelope-card {
+            perspective: 1000px;
+            cursor: pointer;
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .envelope-card:hover {
+            transform: translateY(-6px);
+        }
+
+        .envelope {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16 / 10.5;
+            background: linear-gradient(145deg, #ffffff 0%, #f3efe6 100%);
+            border-radius: 0.75rem;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(212, 175, 55, 0.35);
+            overflow: hidden;
+            transition: box-shadow 0.35s ease, opacity 0.35s ease, transform 0.35s ease;
+        }
+
+        .envelope-card:hover .envelope {
+            box-shadow: 0 18px 36px rgba(0, 0, 0, 0.55), 0 0 24px rgba(240, 210, 138, 0.55), inset 0 0 0 1px rgba(212, 175, 55, 0.75);
+        }
+
+        /* Enveloppe déjà ouverte : lueur dorée douce */
+        .envelope-card.is-opened .envelope {
+            background: linear-gradient(145deg, #f9f6f0 0%, #ebe5d8 100%);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35), inset 0 0 0 1.5px rgba(212, 175, 55, 0.65);
+        }
+
+        /* Rabat triangulaire supérieur de l'enveloppe blanche */
+        .envelope-flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 55%;
+            background: linear-gradient(180deg, #ece6d9 0%, #fcfaf5 100%);
+            clip-path: polygon(0 0, 50% 100%, 100% 0);
+            transform-origin: top center;
+            transition: transform 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 3;
+            filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.12));
+        }
+
+        /* Pliures inférieures pour le réalisme */
+        .envelope-folds {
+            position: absolute;
+            inset: 0;
+            background: 
+                linear-gradient(to top right, rgba(190, 175, 145, 0.14) 50%, transparent 50.5%) bottom left / 50% 60% no-repeat,
+                linear-gradient(to top left, rgba(190, 175, 145, 0.14) 50%, transparent 50.5%) bottom right / 50% 60% no-repeat;
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        /* Animation d'ouverture du rabat */
+        .envelope-card.opening .envelope-flap {
+            transform: rotateX(180deg);
+            z-index: 1;
+        }
+
+        /* Sceau doré */
+        .wax-seal {
+            position: absolute;
+            top: 48%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 28px;
+            height: 28px;
+            border-radius: 9999px;
+            background: radial-gradient(circle at 30% 30%, #fff0bd, #d9ae52 70%, #9e7525);
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45), 0 0 12px rgba(240, 210, 138, 0.4), inset 0 1px 2px rgba(255, 255, 255, 0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 4;
+            color: #3a2906;
+            font-size: 13px;
+            transition: transform 0.3s ease, opacity 0.3s ease;
+        }
+
+        .envelope-card.is-opened .wax-seal {
+            background: radial-gradient(circle at 30% 30%, rgba(240, 210, 138, 0.85), rgba(180, 145, 70, 0.7));
+            color: #fffdf5;
+            box-shadow: 0 1px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Texte du papier dans la modale */
+        .letter-paper {
+            background-color: var(--paper);
+            background-image: 
+                radial-gradient(rgba(160, 140, 100, 0.08) 1px, transparent 0),
+                linear-gradient(180deg, rgba(255,255,255,0.65) 0%, rgba(235,228,213,0.45) 100%);
+            background-size: 22px 22px, 100% 100%;
+            color: var(--ink);
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(240, 210, 138, 0.55);
+        }
+
+        @keyframes modalIn {
+            from { opacity: 0; transform: translateY(20px) scale(0.96); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .animate-modal-in {
+            animation: modalIn 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #030612; }
+        ::-webkit-scrollbar-thumb { background: rgba(240, 210, 138, 0.35); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(240, 210, 138, 0.6); }
+
+        .filter-btn.active {
+            background-color: var(--gold);
+            color: #080d1e;
+            border-color: var(--gold);
+            font-weight: 600;
+        }
+
+        /* Animation d'erreur du code secret */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+        .animate-shake {
+            animation: shake 0.4s ease-in-out;
+        }
+    </style>
+</head>
+<body class="relative antialiased selection:bg-amber-200 selection:text-slate-900">
+
+    <!-- Ciel étoilé dense et lumineux en fond -->
+    <canvas id="starfield"></canvas>
+
+    <!-- Écran de verrouillage par code secret (261026) -->
+    <div id="lock-screen" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#030612]/90 backdrop-blur-md">
+        <div id="lock-card" class="w-full max-w-sm rounded-3xl bg-[#0b132b]/90 border border-amber-200/35 p-8 text-center shadow-2xl shadow-black/60">
+            <div class="w-12 h-12 mx-auto mb-4 rounded-full bg-amber-200/15 border border-amber-200/40 flex items-center justify-center text-amber-200 text-xl">
+                ✦
+            </div>
+            <h1 class="font-serif-elegant text-2xl sm:text-3xl font-bold text-[#f9f6f0] mb-2">
+                100 Lettres pour <span class="text-[#f0d28a] italic">Ishaq</span>
+            </h1>
+            <p class="text-slate-300 text-xs sm:text-sm mb-6">
+                Ces lettres ont fait 1538 km pour toi<br>Entre le code pour ouvrir l'accès
+            </p>
+
+            <form id="lock-form" class="space-y-4">
+                <input
+                    id="passcode-input"
+                    type="password"
+                    inputmode="numeric"
+                    maxlength="6"
+                    placeholder="••••••"
+                    autocomplete="off"
+                    class="w-full text-center tracking-[0.5em] text-xl py-3 px-4 rounded-2xl bg-slate-950/75 border border-amber-200/35 text-amber-100 placeholder-slate-500 focus:outline-none focus:border-amber-300 focus:ring-2 focus:ring-amber-300/25"
+                >
+                <p id="lock-error" class="hidden text-rose-300 text-xs">Ce n'est pas le bon code bb réessaie</p>
+                <button
+                    type="submit"
+                    class="w-full py-3 rounded-2xl bg-[#f0d28a] hover:bg-[#f7e0a6] text-slate-950 font-semibold text-sm shadow-lg shadow-amber-900/20 transition transform active:scale-95"
+                >
+                    Déverrouiller les lettres
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Contenu principal -->
+    <div id="main-app" class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 hidden">
+
+        <!-- En-tête -->
+        <header class="text-center mb-10 sm:mb-12">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-amber-200/35 bg-slate-950/50 backdrop-blur-md text-amber-200 text-xs sm:text-sm tracking-widest uppercase mb-4 shadow-lg">
+                <span>✦</span>
+                <span>Ces lettres ont fait 1538 km pour toi</span>
+                <span>✦</span>
+            </div>
+            <h1 class="font-serif-elegant text-4xl sm:text-5xl md:text-6xl font-bold text-[#f9f6f0] tracking-tight drop-shadow-[0_2px_18px_rgba(240,210,138,0.28)] mb-3">
+                100 Lettres pour <span class="text-[#f0d28a] italic">Ishaq</span>
+            </h1>
+            <p class="font-serif-elegant italic text-base sm:text-xl text-slate-200/90 max-w-2xl mx-auto mb-6">
+                À ouvrir selon ce que tu ressens bb sous le même ciel étoilé
+            </p>
+
+            <!-- Barre de progression et actions rapides -->
+            <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+                <div class="px-4 py-2 rounded-full bg-slate-950/65 border border-amber-200/30 backdrop-blur-md flex items-center gap-3 shadow-lg">
+                    <span class="text-amber-300 text-sm">✉</span>
+                    <span id="progress-text" class="text-sm font-medium text-amber-50">0 / 100 lettres ouvertes</span>
+                    <div class="w-24 sm:w-32 h-2 bg-slate-800 rounded-full overflow-hidden">
+                        <div id="progress-bar" class="h-full bg-gradient-to-r from-amber-200 to-amber-500 transition-all duration-500" style="width: 0%;"></div>
+                    </div>
+                </div>
+
+                <button id="random-btn" class="px-5 py-2 rounded-full bg-[#f0d28a] hover:bg-[#f7e0a6] text-slate-950 font-medium text-sm shadow-lg shadow-amber-900/20 transition transform active:scale-95 flex items-center gap-2">
+                    <span>✦</span>
+                    <span>Lettre aléatoire</span>
+                </button>
+
+                <button id="reset-btn" class="px-4 py-2 rounded-full bg-slate-950/65 hover:bg-slate-900/85 border border-slate-700 text-slate-300 hover:text-amber-200 text-xs sm:text-sm transition backdrop-blur-md">
+                    Réinitialiser
+                </button>
+            </div>
+        </header>
+
+        <!-- Barre de recherche et filtres -->
+        <section class="mb-8 sm:mb-10 space-y-4">
+            <div class="max-w-md mx-auto relative">
+                <input 
+                    id="search-input" 
+                    type="text" 
+                    placeholder="Chercher une émotion (seul santé nuit...)"
+                    class="w-full pl-11 pr-4 py-3 rounded-full bg-slate-950/70 border border-amber-200/30 text-amber-50 placeholder-slate-400 focus:outline-none focus:border-amber-300 focus:ring-2 focus:ring-amber-300/25 backdrop-blur-md text-sm shadow-inner"
+                >
+                <span class="absolute left-4 top-1/2 -translate-y-1/2 text-amber-200/80 text-base">⌕</span>
+            </div>
+
+            <div id="category-filters" class="flex flex-wrap items-center justify-center gap-2">
+                <button data-category="Toutes" class="filter-btn active px-4 py-1.5 rounded-full text-xs sm:text-sm border border-amber-200/35 bg-slate-950/55 text-slate-200 hover:border-amber-200/80 transition backdrop-blur-md">Toutes</button>
+                <button data-category="Distance & Manque" class="filter-btn px-4 py-1.5 rounded-full text-xs sm:text-sm border border-amber-200/35 bg-slate-950/55 text-slate-200 hover:border-amber-200/80 transition backdrop-blur-md">Distance & Manque</button>
+                <button data-category="Santé & Force" class="filter-btn px-4 py-1.5 rounded-full text-xs sm:text-sm border border-amber-200/35 bg-slate-950/55 text-slate-200 hover:border-amber-200/80 transition backdrop-blur-md">Santé & Force</button>
+                <button data-category="Tristesse & Doute" class="filter-btn px-4 py-1.5 rounded-full text-xs sm:text-sm border border-amber-200/35 bg-slate-950/55 text-slate-200 hover:border-amber-200/80 transition backdrop-blur-md">Tristesse & Doute</button>
+                <button data-category="Joie & Amour" class="filter-btn px-4 py-1.5 rounded-full text-xs sm:text-sm border border-amber-200/35 bg-slate-950/55 text-slate-200 hover:border-amber-200/80 transition backdrop-blur-md">Joie & Amour</button>
+                <button data-category="Nuit & Insomnie" class="filter-btn px-4 py-1.5 rounded-full text-xs sm:text-sm border border-amber-200/35 bg-slate-950/55 text-slate-200 hover:border-amber-200/80 transition backdrop-blur-md">Nuit & Insomnie</button>
+            </div>
+        </section>
+
+        <!-- Message si aucun résultat -->
+        <div id="empty-state" class="hidden text-center py-16">
+            <p class="font-serif-elegant text-2xl text-amber-200/90 mb-2">Aucune enveloppe ne correspond à ta recherche</p>
+            <p class="text-slate-300 text-sm">Essaie un autre mot ou clique sur Toutes</p>
+        </div>
+
+        <!-- Grille responsive des 100 enveloppes -->
+        <main id="envelopes-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5 sm:gap-6"></main>
+
+        <!-- Pied de page -->
+        <footer class="mt-16 text-center text-slate-300 text-xs sm:text-sm pb-8">
+            <p class="font-serif-elegant italic text-amber-200/80">sous le même ciel étoilé chaque lettre a parcouru 1538 km jusqu'à toi</p>
+        </footer>
+    </div>
+
+    <!-- Modale d'affichage de la lettre -->
+    <div id="letter-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6 bg-slate-950/80 backdrop-blur-sm">
+        <div class="letter-paper animate-modal-in relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl p-6 sm:p-10 md:p-12">
+            <button id="close-modal-x" aria-label="Fermer" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-amber-900/10 hover:bg-amber-900/20 text-stone-700 flex items-center justify-center transition">
+                ✕
+            </button>
+
+            <div class="text-center border-b border-amber-800/20 pb-5 mb-6">
+                <span id="modal-badge" class="inline-block text-xs uppercase tracking-widest text-amber-800/80 font-semibold mb-2">Lettre 1 • Distance & Manque</span>
+                <h2 id="modal-title" class="font-serif-elegant text-2xl sm:text-3xl font-bold text-stone-900 leading-snug">
+                    Quand tu te sens seul
+                </h2>
+            </div>
+
+            <div class="font-serif-elegant text-base sm:text-lg leading-relaxed text-stone-800 space-y-4 mb-8">
+                <p id="modal-body" class="whitespace-pre-line"></p>
+                <div class="pt-4 text-right">
+                    <p class="text-stone-600 italic text-base">à toi à 1538 km d'ici</p>
+                    <p class="font-bold text-amber-900 text-lg mt-1">Leila</p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-5 border-t border-amber-800/20">
+                <button id="prev-letter-btn" class="px-4 py-2 rounded-full border border-amber-900/25 text-stone-700 hover:bg-amber-900/10 text-xs sm:text-sm font-medium transition">
+                    ← Précédente
+                </button>
+                <button id="close-modal-btn" class="px-5 py-2 rounded-full bg-stone-800 hover:bg-stone-900 text-amber-50 text-xs sm:text-sm font-medium transition">
+                    Fermer
+                </button>
+                <button id="next-letter-btn" class="px-4 py-2 rounded-full border border-amber-900/25 text-stone-700 hover:bg-amber-900/10 text-xs sm:text-sm font-medium transition">
+                    Suivante →
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Boîte de confirmation pour la réinitialisation -->
+    <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+        <div class="bg-[#0f1733] border border-amber-200/35 rounded-2xl p-6 max-w-sm w-full text-center shadow-2xl animate-modal-in">
+            <h3 class="font-serif-elegant text-xl text-amber-200 mb-2">Réinitialiser les lettres</h3>
+            <p class="text-slate-300 text-sm mb-6">Toutes les enveloppes redeviendront scellées comme au premier jour</p>
+            <div class="flex items-center justify-center gap-3">
+                <button id="cancel-reset-btn" class="px-4 py-2 rounded-full border border-slate-600 text-slate-300 hover:bg-slate-800 text-sm transition">Annuler</button>
+                <button id="confirm-reset-btn" class="px-4 py-2 rounded-full bg-[#f0d28a] hover:bg-[#f7e0a6] text-slate-950 font-semibold text-sm transition">Oui réinitialiser</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* =====================================================================
+           LES 100 LETTRES POUR ISHAQ (Signé Leila)
+           - Avec accents, peu de ponctuation, accordé au féminin
+           - Distance : 1538 km
+           - Sans "copine" ni "amoureuse"
+           ===================================================================== */
+        const letters = [
+            // --- Distance & Manque (1 à 20) ---
+            { id: 1, category: "Distance & Manque", title: "Quand tu te sens seul", text: "mon cœur même avec 1538 km entre nous t'es jamais vraiment seul\nle temps que tu clignes des yeux la lumière a déjà fait presque 30 allers-retours entre toi et moi et moi je pense tlm à toi mon amour c'est abusééééé " },
+            { id: 2, category: "Distance & Manque", title: "Quand je te manque trop", text: "bb je sais que je te manque énormément\nmerci d'être aussi obsédé par moi t vrmt l'homme parfait et merci de tout faire pour qu'on se sente si proches malgré cette distance malgré toutes tes responsabilités tu geres Nono le boulot Salim la cuisine le menage la boualngerie et t'es quand même la personne la plus présente pour moi" },
+            { id: 3, category: "Distance & Manque", title: "Quand les 1538 km pèsent lourd", text: "Ishaq je sais que c'est dur parfois cette distance\nmais ces petits mots ont fait la route rien que pour toi mbb d'amourrr on s'en fiche de la distance on pense toujours l'un à l'autre je te l'ai déja dit mais tu vis dans ma tête vrmt j'ai presque plus besoin de te parler que je suis h24 avec toi" },
+            { id: 4, category: "Distance & Manque", title: "Quand tu veux entendre ma voix", text: "déjà appelle moi en fait jv quasi tjrs te repondre sauf quand je fais des siestes comme cet aprem dsl bb mais sinon ecoute mes vocaux et pense que d'ici juin tu m'entendras te parler tout près et tu sentiras mon souffle chaud contre ton cou pdt nos calins azyyyy pas de scenario ici..." },
+            { id: 5, category: "Distance & Manque", title: "Quand tu regardes la carte entre nous", text: "regarde pas la distance comme un vide mon cœur\nregarde plutôt que malgré ça t'es plus présent pour moi que n'importe qui autour vrmt personne me donne autant que toi" },
+            { id: 6, category: "Distance & Manque", title: "Quand tu as besoin d'un câlin", text: "si j'étais là je sentirais tes mains absolument parfaites sur moi bb\net jte lâcherais plus d'une seconde vrmt je crois t'as pas hate tlm je vais t'enfermer donc profite de pas avoir un humain qui te colle h24 dans ta vie" },
+            { id: 7, category: "Distance & Manque", title: "Quand tu comptes les jours", text: "chaque jour qui passe nous rapproche un peu plus mon cœur\non devient archi solide jle sens on se rapproche de plus en plus cv le fzire bb on arrivera au bout on aura nos 9gosses on t'appelera le fantome de tes entreprises et on vivra entre les maldives et Medine" },
+            { id: 8, category: "Distance & Manque", title: "Quand tu vois un couple dans la rue", text: "un jour ce sera nous deux\net j'aurai l'homme au visage de panthère à côté de moi personne pourra rivaliser, et tu baisses les yeux aussi avant que jte les creve tu vas pas regarder une femme" },
+            { id: 9, category: "Distance & Manque", title: "Quand le réseau coupe", text: "c'est trop pénible quand ça bug alors qu'on parle Ishaq\nmais même sans réseau j'arrete pas du tout de penser a toi t'as pas besoin de stresser bb je suis là, t'as pas besoin de t'excuser en revenant meme chose quand t'as plus de batterie je suis TOUJOURS la et je sais que tu m'aimes donc j'ai absolument 0inquietude pour nous" },
+            { id: 10, category: "Distance & Manque", title: "Quand tu te demandes si je pense à toi", text: "bien sûr que oui bb\nje pense à toi h212(de la part d'une dz...oui jsuis piquée) et tu prends tellement de place dans ma tête c hardcore c maladif je pense que a toi" },
+            { id: 11, category: "Distance & Manque", title: "Quand tu as une bonne nouvelle", text: "raconte-moi vite mon cœur\nje suis tellement heureuse quand il t'arrive de belles choses tu mérites le meilleur je suis fiere de toi plus que quiconque au monde vrmt bb" },
+            { id: 12, category: "Distance & Manque", title: "Quand tu voudrais qu'on sorte ensemble", text: "on va tout rattraper bb\njuste toi et moi sans écran et je pourrai enfin admirer ton sourire en vrai tes dents parfaites yaura plus aucun ecran juste nos peaux collée arghhhhhhh" },
+            { id: 13, category: "Distance & Manque", title: "Quand tu tombes", text: "sache que je suis là mon cœur même quand on s'écrit pas\ntu m'as prouvé tellement de fois que t'étais le bon t'es vrmt tout pour moi mon amour tout donc je pense a toi je fais que prier pour toi et tu vas affronter tous ces problemes de coeur tfacon t'es vers la fin inchaAllah courage mon chat " },
+            { id: 14, category: "Distance & Manque", title: "Quand tu penses à notre avenir", text: "je sais que tu penses déjà à tout ça Ishaq\net ça me touche de voir à quel point tu veux que tout soit parfait pour moi" },
+            { id: 15, category: "Distance & Manque", title: "Quand tu es jaloux", text: "j'aime trop dsl c toxique mais j'aime trop que tu me fasses sentir que je suis que a toi MAIS arrete de te faire des films aucun autre homme t'arrive à la cheville avec tes yeux et ton nez de félin faudrait vrmt me ramener un leopard pour que jme dise ouais il arrive presque a la cheville d'ishaq yaura personne d'autre qui me prendra a toi jamais t l'homme de ma vie et je relaiserai jamais autre chose ou jsp quoi" },
+            { id: 16, category: "Distance & Manque", title: "Quand le temps te paraît trop lent", text: "fais un truc qui te fait du bien bb va voir salim va faire de la moto et reviens me parler après\nje suis toujours la et cv faire encore +de bien de se reparler" },
+            { id: 17, category: "Distance & Manque", title: "Quand tu voudrais tout quitter pour venir", text: "j'adore savoir que t'as autant envie de me voir mon cœur\npatiente encore un peu bb en (fevrier? j'espere), mai et aout puis h24 ensemble mdrrr on se lachera plus" },
+            { id: 18, category: "Distance & Manque", title: "Quand tu relis nos anciens messages", text: "c'est trop mignon que tu fasses ça bb\nje suis touchée que tu gardes tout ce qu'on se dit si précieusement t'es vrmt ma version masculine t'es l'homme de ma life quoi " },
+            { id: 19, category: "Distance & Manque", title: "Quand tu rêves de me toucher", text: "j'ai tellement envie de sentir tes mains absolument parfaites sur moi Ishaq\ntu sais très bien l'effet que tu me fais à distance alors ptdrrrrrr en vrai jv déceder " },
+            { id: 20, category: "Distance & Manque", title: "Quand tu te demandes si la distance va nous avoir", text: "sûrement pas bb\nt'as passé ta vie à éviter les femmes pour moi c'est pas 1538 km qui vont changer quoi que ce soit" },
+
+            // --- Santé & Force (21 à 40) ---
+            { id: 21, category: "Santé & Force", title: "Quand tu es fatigué par la santé", text: "mon cœur t'as déjà traversé tellement d'épreuves avec un courage de fou\naujourd'hui force pas et repose-toi bb je suis tellement fière de toi" },
+            { id: 22, category: "Santé & Force", title: "Quand tu as un rendez-vous médical", text: "je suis avec toi en pensée pendant ce rendez-vous Ishaq\nrespire bien bb et dis-moi dès que tu sors et tu me racontes tout vrmt tu caches rien pour ne pas m'inquiter(tfacon jv te faire jurer sois en sur)" },
+            { id: 23, category: "Santé & Force", title: "Quand la douleur est difficile", text: "ça me fait mal de pas être à côté de toi pour te rassurer bb\ntiens bon mon cœur je suis de tout cœur avec toi vrmt vrmt t'as deja tenu si longtemps ET TU ME DOIS 9 GOSSES" },
+            { id: 24, category: "Santé & Force", title: "Quand tu te sens à bout de force", text: "même quelqu'un d'aussi fort que toi a le droit de faire une pause Ishaq\nallonge-toi et laisse ton corps récupérer repose toi on ets pas obligé de parler, si ton tel a pas de batterie DORS ne fais plus de nuit blanche pour ca,je suis là peu importe l'heure je bouge pas (si vrmt je dors t'appelle)" },
+            { id: 25, category: "Santé & Force", title: "Quand tu attendais un meilleur résultat", text: "t'inquiète pas mon cœur c'est juste une étape\nje suis sûre que tu vas remonter la pente comme tu l'as toujours fait pcq t'es le plus fortttttttt" },
+            { id: 26, category: "Santé & Force", title: "Quand tu en as marre des allers retour a la clinique", text: "je sais que c'est lourd et épuisant bb mais prends soin de toi\nje suis tellement fière de ta patience et dis toi que ce sera tres bientot fini" },
+            { id: 27, category: "Santé & Force", title: "Quand ton corps te demande une pause", text: "écoute-le mon cœur annule tout et pense a lui d'abord pcq si lui n'y est plus tu pourras plus t'occuper de tes parents de ton frere et surtout de moi(ouais egoiste je m'en fous)\nreste tranquillement au chaud bb" },
+            { id: 28, category: "Santé & Force", title: "Quand tu as peur pour ta santé", text: "regarde tout ce que t'as déjà surmonté Ishaq\nt'es plus fort que la maladie bb et de loin et je suis toujours là avec toi arrêt ou pas" },
+            { id: 29, category: "Santé & Force", title: "Quand tu te sens vulnérable", text: "t'as totalement le droit de te montrer vrai avec moi mon cœur\nt'as pas besoin de cacher ca c'est grv normal que t'ai des doutes mais moi j'en ai aucun vrmt aucun j'ai l'esprit trql avce ca donc parle moi explique moi et laisse moi te dire a quel point t'as tort et a quel point t'es l'amour de ma vie" },
+            { id: 30, category: "Santé & Force", title: "Quand tu vas un peu mieux", text: "je suis trop contente bb ça me fait tellement plaisir de te savoir mieux\nprofite bien de cette journée mon cœur" },
+            { id: 31, category: "Santé & Force", title: "Quand tu as besoin de savoir que je suis fière", text: "Ishaq je suis tellement fière de toi h24 t'as arrêté de fumer et tu te bats chaque jour pour ta santé t'es devenu un gros ca,ard pour moi tu crains rien que avec moi mm les trucs degueuuuux tu fais tout comme je dis meme quand c'est par rapport a ta propre soeur, t'acceptes de l'appeler differement stp qui a un mari comme ca quiiiiiii \nt'es vraiment admirable et tu t'en rends même pas compte bb" },
+            { id: 32, category: "Santé & Force", title: "Quand tu dois rester au lit", text: "stv on se met un bon film, on parle on dort et repose-toi bb\nje reste là pour te tenir compagnie comme absolument toujours" },
+            { id: 33, category: "Santé & Force", title: "Quand tu n'as pas la force de parler ", text: "zéro pression mon cœur envoie rien si t'es trop fatigué\nje comprendrai vrmt direct bb tu me le dis et on reste ensemble en appel sans parler stv on dort en fait on fait vrmt comme tu veux mon amour" },
+            { id: 34, category: "Santé & Force", title: "Quand tu passes une journée sans douleur ", text: "quelle belle nouvelle mon cœur c vrmt la meilleure pour moi \nje suis trop heureuse que tu puisses respirer et profiter aujourd'hui que t'ai mal ni a la tete ni au coeur ni a la poitrine" },
+            { id: 35, category: "Santé & Force", title: "Quand tu doutes de ta force", text: "arrête bb t'es un vrai guerrier purée tout ce que t'as travesé c une dinguerie \nje suis émerveillée par ta force et par tout ce que tu fais pour rester debout" },
+            { id: 36, category: "Santé & Force", title: "Quand les autres ne comprennent pas ta fatigue", text: "laisse-les parler mon cœur ON S'EN FICHE ils ont pas besoin de savoir nous on sait \nmoi je sais ce que tu traverses et jte demande de prendre soin de ta santé pcq c'est le seul truc qui pourra nous séparer" },
+            { id: 37, category: "Santé & Force", title: "Quand tu reprends de l'énergie", text: "trop bien bb ça me fait un bien fou de te sentir revenir en forme\ncontinue comme ça mon cœur t'as presque fini" },
+            { id: 38, category: "Santé & Force", title: "Quand tu veux que je te rassure", text: "tout va aller mieux Ishaq je te le promets\nje suis là je te lâche pas et tu vas y arriver et on sera les humains les plus heureux du monde" },
+            { id: 39, category: "Santé & Force", title: "Quand tu as besoin de repos", text: "vasy avec toi-même aujourd'hui bb\nt'as le droit de rien faire et juste prendre soin de toi en fait c meme un devoir moi je suis trop loin pour prendre soin de toi donc c toi qui va prendre soin de mon mari" },
+            { id: 40, category: "Santé & Force", title: "Quand tu penses que t'en as trop supporté et que t'es a bout", text: "t'as beaucoup enduré mon cœur jle sais mais t'es toujours là\nje suis vraiment admirative de ton courage bb et je veux que mes enfants l'aient" },
+
+            // --- Tristesse & Doute (41 à 60) ---
+            { id: 41, category: "Tristesse & Doute", title: "Quand tu as envie de pleurer", text: "laisse sortir bb mm si je deteste que tu souffres j'aime savoir que t'es un homme qui m'aime assez pour craquer\nbref je suis là je t'écoute et je te juge JAMAIS" },
+            { id: 42, category: "Tristesse & Doute", title: "Quand tu doutes de toi", text: "si tu te voyais avec mes yeux deux secondes bb tu verrais ce visage de panthère et ce corps de fou(grrrrr les abdos)\nt'es incroyable Ishaq" },
+            { id: 43, category: "Tristesse & Doute", title: "Quand tu penses ne pas être assez", text: "mon cœur t'es largement plus qu'assez\ntu fais tout pour que je me sente bien et je vois TELLEMENT chaque effort" },
+            { id: 44, category: "Tristesse & Doute", title: "Quand tout te semble gris", text: "les mauvaises journées passent toujours bb\nmon papa il dit que les nuages finissent toujours par bouger et le soleil est toujours au-dessus prêt a nous illuminer" },
+            { id: 45, category: "Tristesse & Doute", title: "Quand tu as fait une erreur", text: "c'est pas grave mon cœur tout le monde en fait\nle plus important c'est qu'on se comprenne qu'on en parle et qu'on soit plus solide si l'erreur est au boulot ou avec ta famille mon amour tu donnes deja tout pour eux alors relativises c'est ABSOLUMENT rien t'es humain tu peux pas tout faire bien" },
+            { id: 46, category: "Tristesse & Doute", title: "Quand tu es stressé", text: "respire un grand coup bb détends toi t'as les épaules pour gérer tout ca j'ai pas choisi un looser tqt\nune chose à la fois je suis sûre que tu vas gérer" },
+            { id: 47, category: "Tristesse & Doute", title: "Quand tu es en colère", text: "laisse retomber la pression mon cœur\nje suis là si t'as besoin de vider ton sac ou pour parler d'autre chose ne t'enerves pas trop penses a ton coeur stp si tu fais une crise jv encore etre quper inquiete donc on se detend et on respire" },
+            { id: 48, category: "Tristesse & Doute", title: "Quand tu te sens submergé", text: "pose tout deux minutes bb\ntu peux pas tout régler en même temps mais je suis là et on reglera tout on le fera doucement mais on le fera" },
+            { id: 49, category: "Tristesse & Doute", title: "Quand tu regrettes quelque chose", text: "regarde pas en arrière mon cœur\nce qui compte c'est maintenant et tout ce que t'as construit t'es l'homme le plus incryable du monde vrmt donc avances il ya tjrs mieux plus loin" },
+            { id: 50, category: "Tristesse & Doute", title: "Quand tu perds patience", text: "souffle un bon coup bb\nje sais que c'est pas facile mais tout finit par se calmer et envoie un msg raconte parle moi jv tout faire pour que ca aille mieux " },
+            { id: 51, category: "Tristesse & Doute", title: "Quand tu te compares aux autres", text: "fais surtout pas ça Ishaq\naucun autre homme t'arrive à la cheville avec tes ptn d'yeux et ton nez de félin bb je suis toute à toi et ce pour toute ma vie" },
+            { id: 52, category: "Tristesse & Doute", title: "Quand tu as le cœur lourd sans raison", text: "ça arrive mon cœur c'est normal\nsois gentil avec toi-même aujourd'hui je pense fort à toi comme toujours mon chat" },
+            { id: 53, category: "Tristesse & Doute", title: "Quand tu as peur de me décevoir", text: "t'as tellement changé et t'es plus du tout nonchalant pour moi tu fumes plus t'as tout changé pour moi bb\ntu peux pas me décevoir quand tu fais tout pour moi c'est impossible" },
+            { id: 54, category: "Tristesse & Doute", title: "Quand tu te sens découragé", text: "lâche rien mon cœur\nje crois en toi à fond et je suis sûre que tu vas y arriver en fait quand t'as la meilleure des femmes qui croit en toi rien peut t'arriver" },
+            { id: 55, category: "Tristesse & Doute", title: "Quand une mauvaise nouvelle tombe", text: "je suis là direct avec toi bb\non va encaisser ça et trouver une solution et on affrontera TOUT mon coeur absolument tout" },
+            { id: 56, category: "Tristesse & Doute", title: "Quand tu te sens perdu", text: "reviens vers moi quand ça tourne trop vite dans ta tête mon cœur\nje suis là pour t'écouter te parler je suis la pour touttttttttttttt" },
+            { id: 57, category: "Tristesse & Doute", title: "Quand tu penses trop", text: "essaie de poser ton cerveau deux minutes bb\ntout va bien se passer respire doucement rassure toi moi je serai tjrs la pour toi jte lacherai jms mon coeur jamais" },
+            { id: 58, category: "Tristesse & Doute", title: "Quand ta jalousie prend le dessus", text: "calme-toi bb (nn en vrai attaque) je sais que t'es très possessif\nmais mdrrrrrrrrrr quels autres stp" },
+            { id: 59, category: "Tristesse & Doute", title: "Quand tu te sens incompris", text: "moi je t'écoute vraiment mon cœur\nhésite jamais à me dire ce que tu as sur le cœur j'essaierai toujours de te comprendre et on arrivera à gerer la crise passagere" },
+            { id: 60, category: "Tristesse & Doute", title: "Quand tu doutes de ton bonheur", text: "tu mérites d'être heureux bb après tout ce que t'as vécu\nje suis sûre que de très belles choses t'attendent avce moi et nos 9gosses" },
+
+            // --- Joie & Amour (61 à 80) ---
+            { id: 61, category: "Joie & Amour", title: "Quand tu es heureux", text: "j'adore quand t'es bien comme ça bb\nje suis tellement contente de te voir sourire ça illumine tout vrmt ma journé prend une autre tournure" },
+            { id: 62, category: "Joie & Amour", title: "Quand tu as réussi quelque chose", text: "bravo mon cœur t'as assuré\nje suis super fière de toi bb" },
+            { id: 63, category: "Joie & Amour", title: "Quand tu veux un compliment", text: "t'as un visage de panthère un corps de malade mental des yeux et un nez de félin et des dents parfaites\nfranchement Ishaq t'es vraiment trop beau" },
+            { id: 64, category: "Joie & Amour", title: "Quand tu te regardes dans le miroir", text: "regarde-toi bien bb ton sourire et tes dents parfaites c'est quelque chose\npersonne fait le poids face à toi et tout ce que tu vois sur la glace c'est à leila " },
+            { id: 65, category: "Joie & Amour", title: "Quand tu fêtes une petite victoire", text: "même les petites victoires comptent mon cœur\nje suis toujours plus heureuse que toi pour toi bb" },
+            { id: 66, category: "Joie & Amour", title: "Quand tu as confiance en toi", text: "t'es tellement BEAU arghhhhhhh quand t'es sûr de toi Ishaq c'est encore pire jveux que tu me fasses souffrir a ce moment la jsp pq mdrr\nreste toujours comme ça bb" },
+            { id: 67, category: "Joie & Amour", title: "Quand tu es fier de toi", text: "et t'as bien raison mon cœur\t'es le meilleur de l'univers et tu fais tout pour moi" },
+            { id: 68, category: "Joie & Amour", title: "Quand quelqu'un te complimente", text: "MDRRRRR c une blague la zehma t'ouvres la lettre tu t'attends a quoi ? un truc comme ca 'en même temps c'est normal avec ton corps de fou et ton visage de panthère\nmais j'espère que tu restes bien sage bb'mais ptdr lui casse toi lvrt mets un chassé a la personne qui a dit ca mm si c ta famille" },
+            { id: 69, category: "Joie & Amour", title: "Quand tu as envie de sourire", text: "montre-le ce beau sourire aux dents parfaites mon cœur mais juste avant tu mets ta visiere \nmais sinon c'est vraiment un plaisir de te savoir bien" },
+            { id: 70, category: "Joie & Amour", title: "Quand tu t'ennuies", text: "ya pas d'ennui ici je t'accapare tout ton temps je t'étouffe je t'asphyxie ca y est j'ai pas d'autres synonymes mais si tu t'ennuies c que jte reponds pas et jveyx pas que tu passes du temps eveillé donc tu me reveilles ya pas a discuter" },
+            { id: 71, category: "Joie & Amour", title: "Quand tu as faim", text: "va te préparer un bon truc à manger mon cœur\nc'est important que tu prennes soin de toi je detste quand tu me dis que t'as un trou dans l'estomac vrmt je hais ca donc va te faire un truc jt'attends" },
+            { id: 72, category: "Joie & Amour", title: "Quand tu ris aux éclats", text: "j'adore t'entendre rire Ishaq ca me fait un vrai vrai truc alors omg quand c'est en facetime et que je vois tes dents parfaitessssss... fontaine mdrr" },
+            { id: 73, category: "Joie & Amour", title: "Quand tu veux savoir ce que j'admire chez toi", text: "j'admire le fait que tu fasses tout pour que je me sente bien que tu t'occupes de ton frere du travail de la boulangerie d'ines en france de tes collegues et surtout de moi purée tu geres tout ca si bien \nt'es un vrai homme Ishaq Taiboubi " },
+            { id: 74, category: "Joie & Amour", title: "Quand tu as besoin de motivation", text: "allez mon cœur tu peux absolument tout faire \nje crois en toi et je suis derrière toi à fond jte lacherai jamais si t'as besoin de quoi que ce soit je suis la pour t'aider tu vas y arriver et puis en fait t'as pas le choix on a prévu 9 enfants et faut bien les faire manger donc tu te debrouilles mais tu vas reussir" },
+            { id: 75, category: "Joie & Amour", title: "Quand tu écoutes de la musique", text: "alors deja pas d'artistes femmes tu sais deja et ensuite j'espere que si c un truc d'amour t'arretes pas de penser a moi et si c pas un truc d'amour j'espere que t'enleves pcq ca te manque de pas pouvoir penser a moi" },
+            { id: 76, category: "Joie & Amour", title: "Quand tu te fais plaisir", text: "t'as trop raison mon cœur fais-toi plaisir\ntu mérites que le meilleur et en plus quand tu te fais plaisir ca me fait reellement tres plaisir a moi" },
+            { id: 77, category: "Joie & Amour", title: "Quand il fait beau", text: "sors prendre un peu le soleil bb ça va te faire du bien\n tu sais la lumière du soleil met environ 8 minutes à arriver jusqu'à nous mais moi ya absolument jms 8minutes ou je pense pas a toi ya aucun rayon du soleil qui part du soleil pour arriver a toi sans que je pense à toi ishaq" },
+            { id: 78, category: "Joie & Amour", title: "Quand tu repenses à notre rencontre", text: "merci d'être entré dans ma vie Ishaq merci d'avoir joué ce jour là merci merci\nje suis reconnaissante de t'avoir rencontré je pensais jamais que yaurait un humain autant fait pour moi dans ce monde" },
+            { id: 79, category: "Joie & Amour", title: "Quand tu es de bonne humeur", text: "puree jme sens trop bien quand t'es comme ca garde cette énergie mon bb d'amour\nmoi ça me rend trop contente de te sentir bien" },
+            { id: 80, category: "Joie & Amour", title: "Quand tu vois ta cicatrice sur ta main", text: "celle la c'est une partie de moi qui vit sur toi ptn bb j'arrive pas a resister quand on parle de tes mains t'as vraiment les mains les plus parfaites du monde\nj'ai trop envie de les sentir sur(en?) moi miaouuuuuuu" },
+
+            // --- Nuit & Insomnie (81 à 100) ---
+            { id: 81, category: "Nuit & Insomnie", title: "Quand tu n'arrives pas à dormir", text: "appelle moi pose ton téléphone sur tes magnifiques pecs ferme les yeux et respire doucement bb\nessaie de te détendre je suis la avec toi" },
+            { id: 82, category: "Nuit & Insomnie", title: "Quand tu fais un cauchemar", text: "c'est fini mon cœur c'était juste un rêve\non est ensemble respire tranquillement ct n'importe quoi" },
+            { id: 83, category: "Nuit & Insomnie", title: "Quand tu regardes la lune", text: "si on regarde la lune en même temps on regarde exactement la même lune Ishaq\nà 1538 km c'est notre petit repère dans la nuit" },
+            { id: 84, category: "Nuit & Insomnie", title: "Quand tu penses à moi tard le soir", text: "je pense à toi aussi avant de dormir,pendant et apres bb\nbonne nuit mon cœur fais de beaux rêves(si jsuis pas dedans j'espere tu fais le pire des cauchemars)" },
+            { id: 85, category: "Nuit & Insomnie", title: "Quand tu as besoin de calme", text: "laisse tous les problèmes pour demain Ishaq\ncette nuit tu te reposes tranquille pense a rien d'autre qu'à dormir avec moi tu serres bien ton plaid tu sais deja que c'est ma main et tu dors" },
+            { id: 86, category: "Nuit & Insomnie", title: "Quand tu te réveilles trop tôt", text: "essaie de te rendormir encore un peu bb\nsinon reste bien au chaud sous ta couette si tu t'ennuies tu m'appelles" },
+            { id: 87, category: "Nuit & Insomnie", title: "Quand tu as fait un beau rêve", text: "garde cette bonne vibe pour toute la journée mon cœur\nje suis sûre que c'était un bon signe et qu'on va kiffer todayyyyy" },
+            { id: 88, category: "Nuit & Insomnie", title: "Quand la nuit te semble longue", text: "le soleil va bientôt revenir bb\nla terre continue de tourner et chaque heure te rapproche d'un nouveau jour et tu sais deja que t'as qu'a m'appeler et on parlera t'as pas a affronter ca tout seul" },
+            { id: 89, category: "Nuit & Insomnie", title: "Quand tu te demandes si tu comptes pour moi", text: "tu comptes énormément Ishaq\nj'aurais jamais écrit 100 lettres à 1538 km pour n'importe qui je ferai jamais tout ca pour n'importe qui d'autre JAMAIS  " },
+            { id: 90, category: "Nuit & Insomnie", title: "Quand la pluie tape à la fenêtre", text: "profite du bruit de la pluie pour te détendre et fais des douas (je sais que t'en fais déjà en fait)\njsais que t'aimes pas quand il pleut au maroc que avce la connexion ca te saoule mais sache que même si ya plus de connexion je fais que penser a toi donc t'as qu'a penser à moi pour qu'on soit ensemble par la pensée" },
+            { id: 91, category: "Nuit & Insomnie", title: "Quand tu as des pensées qui tournent", text: "laisse-les passer mon coeur c grv normal de temps en temps\ntu vas réussir à te reposer je suis là, on va parler et tout se calmera moi tu me faid déja ca tlm t'es parfait des que je suis avec toi jte l'ai deja dit mais c comme si je mettais la reduction de bruit tout s'atténue" },
+            { id: 92, category: "Nuit & Insomnie", title: "Quand tu te réveilles en pleine nuit", text: "bois un peu d'eau et recouvre-toi bien mon cœur\nrendors-toi tranquillement bb si t'arrives pas tu m'appelles" },
+            { id: 93, category: "Nuit & Insomnie", title: "Quand tu te sens seul", text: "non c'etait un piege y a pas de je me sens seul je suis litteralement la h24 pour toi bb\nje suis là même d'un autre continent" },
+            { id: 94, category: "Nuit & Insomnie", title: "Quand tu as besoin de paix", text: "tout va bien mon cœur t'es fort t'es beau t'es unique et ta femme c'est Leila lpb wsh dors tranquille t'as reussi a la gerer t'as reussi ta vie(ouais je crois cette lettre elle etait pour moi)" },
+            { id: 95, category: "Nuit & Insomnie", title: "Quand tu attends le matin", text: "bah tu m'appelles en fait comme d'hab je suis litteralement la pour ca en plus ta voix qui me reveille mais stp c mon reve pour le reste de ma vie " },
+            { id: 96, category: "Nuit & Insomnie", title: "Quand tu veux te souvenir de ta valeur", text: "t'as passé ta vie à éviter les femmes pour moi t'as arrêté de fumer t'as tout re-organisé pour moi et t'es juste incroyable bb\nt'as vraiment aucune raison de douter" },
+            { id: 97, category: "Nuit & Insomnie", title: "Quand tu es crevé après une longue journée", text: "bravo d'avoir tenu toute la journée mon cœur\nmaintenant pose-toi mange et on se parle et on fait dodo ensemble" },
+            { id: 98, category: "Nuit & Insomnie", title: "Quand tu regardes les étoiles", text: "la lumière de certaines étoiles met des centaines d'années à nous arriver bb\nmais entre toi et moi sur 1538 km c'est instantané ouaisss j'avoue celle la j'ai regardé disquette etoile sur tiktok mais elle est tres tres réelle bb entre toi et moi c instantané" },
+            { id: 99, category: "Nuit & Insomnie", title: "Quand tu veux un message de bonne nuit", text: "ya pas de message de bonne nuit ici on dort ensemble khlass qu'on soit en dispute ou pas ON DORT ENSEMBLE" },
+            { id: 100, category: "Nuit & Insomnie", title: "Quand tu as ouvert les 100 lettres", text: "bravo mon bb t'as ouvert les 100 lettres\nces mots ont fait 1538 km pour toi Ishaq et j'espère qu'ils t'ont fait du bien et que tu douteras jamais plus de rien" }
+        ];
+
+        /* =====================================================================
+           SYSTÈME DE CODE SECRET (261026)
+           ===================================================================== */
+        const SECRET_CODE = '261026';
+        const UNLOCK_KEY = 'ishaq_unlocked';
+        const lockScreenEl = document.getElementById('lock-screen');
+        const lockCardEl = document.getElementById('lock-card');
+        const lockFormEl = document.getElementById('lock-form');
+        const passcodeInputEl = document.getElementById('passcode-input');
+        const lockErrorEl = document.getElementById('lock-error');
+        const mainAppEl = document.getElementById('main-app');
+
+        function unlockApp() {
+            localStorage.setItem(UNLOCK_KEY, 'true');
+            lockScreenEl.classList.add('hidden');
+            mainAppEl.classList.remove('hidden');
+        }
+
+        lockFormEl.addEventListener('submit', (e) => {
+            e.preventDefault();
+            if (passcodeInputEl.value.trim() === SECRET_CODE) {
+                lockErrorEl.classList.add('hidden');
+                unlockApp();
+            } else {
+                lockErrorEl.classList.remove('hidden');
+                lockCardEl.classList.remove('animate-shake');
+                void lockCardEl.offsetWidth;
+                lockCardEl.classList.add('animate-shake');
+                passcodeInputEl.value = '';
+                passcodeInputEl.focus();
+            }
+        });
+
+        /* =====================================================================
+           GESTION DE L'ÉTAT & DU LOCALSTORAGE
+           ===================================================================== */
+        const STORAGE_KEY = 'ishaq_100_letters_opened';
+        let openedIds = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+        let currentCategory = 'Toutes';
+        let searchQuery = '';
+        let currentLetterId = null;
+
+        const gridEl = document.getElementById('envelopes-grid');
+        const emptyStateEl = document.getElementById('empty-state');
+        const progressTextEl = document.getElementById('progress-text');
+        const progressBarEl = document.getElementById('progress-bar');
+        const searchInputEl = document.getElementById('search-input');
+
+        const modalEl = document.getElementById('letter-modal');
+        const modalBadgeEl = document.getElementById('modal-badge');
+        const modalTitleEl = document.getElementById('modal-title');
+        const modalBodyEl = document.getElementById('modal-body');
+
+        const confirmModalEl = document.getElementById('confirm-modal');
+
+        function saveProgress() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(openedIds));
+            updateProgressUI();
+        }
+
+        function updateProgressUI() {
+            const count = openedIds.length;
+            progressTextEl.textContent = `${count} / 100 lettres ouvertes`;
+            progressBarEl.style.width = `${count}%`;
+        }
+
+        /* =====================================================================
+           RENDU DE LA GRILLE DES ENVELOPPES
+           ===================================================================== */
+        function renderEnvelopes() {
+            const query = searchQuery.trim().toLowerCase();
+            const filtered = letters.filter(letter => {
+                const matchCat = currentCategory === 'Toutes' || letter.category === currentCategory;
+                const matchText = !query || 
+                    letter.title.toLowerCase().includes(query) || 
+                    letter.category.toLowerCase().includes(query) ||
+                    String(letter.id).includes(query);
+                return matchCat && matchText;
+            });
+
+            gridEl.innerHTML = '';
+
+            if (filtered.length === 0) {
+                emptyStateEl.classList.remove('hidden');
+                return;
+            }
+            emptyStateEl.classList.add('hidden');
+
+            filtered.forEach(letter => {
+                const isOpened = openedIds.includes(letter.id);
+                const card = document.createElement('div');
+                card.className = `envelope-card ${isOpened ? 'is-opened' : ''}`;
+                card.setAttribute('data-id', letter.id);
+                card.setAttribute('role', 'button');
+                card.setAttribute('tabindex', '0');
+
+                card.innerHTML = `
+                    <div class="envelope flex flex-col justify-between p-3.5 sm:p-4">
+                        <div class="envelope-flap"></div>
+                        <div class="envelope-folds"></div>
+                        <div class="wax-seal">${isOpened ? '✓' : '★'}</div>
+
+                        <div class="relative z-10 flex items-center justify-between text-[11px] font-semibold tracking-wider uppercase text-stone-500">
+                            <span>N° ${letter.id}</span>
+                            ${isOpened ? '<span class="text-amber-700">Ouverte</span>' : '<span class="opacity-75">Scellée</span>'}
+                        </div>
+
+                        <div class="relative z-10 mt-auto pt-8 text-center">
+                            <p class="font-serif-elegant text-sm sm:text-[15px] font-semibold text-stone-800 leading-snug line-clamp-2">
+                                ${letter.title}
+                            </p>
+                        </div>
+                    </div>
+                `;
+
+                card.addEventListener('click', () => handleEnvelopeClick(card, letter.id));
+                card.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        handleEnvelopeClick(card, letter.id);
+                    }
+                });
+
+                gridEl.appendChild(card);
+            });
+        }
+
+        function handleEnvelopeClick(cardEl, id) {
+            cardEl.classList.add('opening');
+            setTimeout(() => {
+                openLetterModal(id);
+                cardEl.classList.remove('opening');
+            }, 260);
+        }
+
+        /* =====================================================================
+           GESTION DE LA MODALE
+           ===================================================================== */
+        function openLetterModal(id) {
+            const letter = letters.find(l => l.id === id);
+            if (!letter) return;
+
+            currentLetterId = id;
+            modalBadgeEl.textContent = `Lettre ${letter.id} • ${letter.category}`;
+            modalTitleEl.textContent = letter.title;
+            modalBodyEl.textContent = letter.text;
+
+            if (!openedIds.includes(id)) {
+                openedIds.push(id);
+                saveProgress();
+                renderEnvelopes();
+            }
+
+            modalEl.classList.remove('hidden');
+            modalEl.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeLetterModal() {
+            modalEl.classList.add('hidden');
+            modalEl.classList.remove('flex');
+            document.body.style.overflow = '';
+        }
+
+        document.getElementById('close-modal-x').addEventListener('click', closeLetterModal);
+        document.getElementById('close-modal-btn').addEventListener('click', closeLetterModal);
+        modalEl.addEventListener('click', (e) => {
+            if (e.target === modalEl) closeLetterModal();
+        });
+
+        document.getElementById('prev-letter-btn').addEventListener('click', () => {
+            if (currentLetterId === null) return;
+            const prevId = currentLetterId > 1 ? currentLetterId - 1 : 100;
+            openLetterModal(prevId);
+        });
+
+        document.getElementById('next-letter-btn').addEventListener('click', () => {
+            if (currentLetterId === null) return;
+            const nextId = currentLetterId < 100 ? currentLetterId + 1 : 1;
+            openLetterModal(nextId);
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (modalEl.classList.contains('hidden')) return;
+            if (e.key === 'Escape') closeLetterModal();
+            if (e.key === 'ArrowLeft') document.getElementById('prev-letter-btn').click();
+            if (e.key === 'ArrowRight') document.getElementById('next-letter-btn').click();
+        });
+
+        /* =====================================================================
+           FILTRES, RECHERCHE, ALÉATOIRE & RÉINITIALISATION
+           ===================================================================== */
+        searchInputEl.addEventListener('input', (e) => {
+            searchQuery = e.target.value;
+            renderEnvelopes();
+        });
+
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentCategory = btn.getAttribute('data-category');
+                renderEnvelopes();
+            });
+        });
+
+        document.getElementById('random-btn').addEventListener('click', () => {
+            const unopened = letters.filter(l => !openedIds.includes(l.id));
+            const pool = unopened.length > 0 ? unopened : letters;
+            const pick = pool[Math.floor(Math.random() * pool.length)];
+            openLetterModal(pick.id);
+        });
+
+        document.getElementById('reset-btn').addEventListener('click', () => {
+            confirmModalEl.classList.remove('hidden');
+            confirmModalEl.classList.add('flex');
+        });
+        document.getElementById('cancel-reset-btn').addEventListener('click', () => {
+            confirmModalEl.classList.add('hidden');
+            confirmModalEl.classList.remove('flex');
+        });
+        document.getElementById('confirm-reset-btn').addEventListener('click', () => {
+            openedIds = [];
+            saveProgress();
+            renderEnvelopes();
+            confirmModalEl.classList.add('hidden');
+            confirmModalEl.classList.remove('flex');
+        });
+
+        /* =====================================================================
+           CIEL ÉTOILÉ TRÈS VISIBLE (350+ étoiles + étoiles étincelantes + filantes)
+           ===================================================================== */
+        const canvas = document.getElementById('starfield');
+        const ctx = canvas.getContext('2d');
+        let stars = [];
+        let shootingStars = [];
+
+        const starColors = [
+            '255, 255, 255',   // blanc brillant
+            '255, 240, 200',   // or pâle
+            '200, 225, 255'    // bleu glace doux
+        ];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            initStars();
+        }
+
+        function initStars() {
+            stars = [];
+            const count = Math.max(350, Math.floor((canvas.width * canvas.height) / 3000));
+            for (let i = 0; i < count; i++) {
+                const isBright = Math.random() < 0.25;
+                const isSparkle = Math.random() < 0.08;
+                stars.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    radius: isSparkle ? Math.random() * 2 + 2.5 : (isBright ? Math.random() * 1.5 + 1.8 : Math.random() * 1.2 + 0.8),
+                    alpha: Math.random() * 0.6 + 0.4,
+                    speed: Math.random() * 0.015 + 0.005,
+                    direction: Math.random() > 0.5 ? 1 : -1,
+                    color: starColors[Math.floor(Math.random() * starColors.length)],
+                    glow: isBright || isSparkle,
+                    sparkle: isSparkle
+                });
+            }
+        }
+
+        function drawSparkle(x, y, size, color, alpha) {
+            ctx.save();
+            ctx.strokeStyle = `rgba(${color}, ${alpha})`;
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.moveTo(x - size * 2, y);
+            ctx.lineTo(x + size * 2, y);
+            ctx.moveTo(x, y - size * 2);
+            ctx.lineTo(x, y + size * 2);
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        function spawnShootingStar() {
+            if (Math.random() < 0.012 && shootingStars.length < 2) {
+                shootingStars.push({
+                    x: Math.random() * canvas.width * 0.8,
+                    y: Math.random() * canvas.height * 0.4,
+                    len: Math.random() * 120 + 70,
+                    speed: Math.random() * 9 + 7,
+                    alpha: 1
+                });
+            }
+        }
+
+        function animateStars() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            stars.forEach(s => {
+                s.alpha += s.speed * s.direction;
+                if (s.alpha >= 1 || s.alpha <= 0.25) s.direction *= -1;
+
+                ctx.beginPath();
+                ctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(${s.color}, ${s.alpha})`;
+
+                if (s.glow) {
+                    ctx.shadowBlur = 12;
+                    ctx.shadowColor = `rgba(${s.color}, 0.9)`;
+                } else {
+                    ctx.shadowBlur = 0;
+                }
+                ctx.fill();
+
+                if (s.sparkle) {
+                    drawSparkle(s.x, s.y, s.radius, s.color, s.alpha * 0.85);
+                }
+            });
+            ctx.shadowBlur = 0;
+
+            spawnShootingStar();
+            shootingStars.forEach((ss, idx) => {
+                ss.x += ss.speed;
+                ss.y += ss.speed * 0.45;
+                ss.alpha -= 0.014;
+
+                const grad = ctx.createLinearGradient(ss.x, ss.y, ss.x - ss.len, ss.y - ss.len * 0.45);
+                grad.addColorStop(0, `rgba(255, 240, 200, ${ss.alpha})`);
+                grad.addColorStop(1, 'rgba(255, 240, 200, 0)');
+
+                ctx.beginPath();
+                ctx.moveTo(ss.x, ss.y);
+                ctx.lineTo(ss.x - ss.len, ss.y - ss.len * 0.45);
+                ctx.strokeStyle = grad;
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                if (ss.alpha <= 0) shootingStars.splice(idx, 1);
+            });
+
+            requestAnimationFrame(animateStars);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+
+        function initApp() {
+            resizeCanvas();
+            animateStars();
+            updateProgressUI();
+            renderEnvelopes();
+            if (localStorage.getItem(UNLOCK_KEY) === 'true') {
+                unlockApp();
+            }
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initApp);
+        } else {
+            initApp();
+        }
+    </script>
+</body>
+</html>
